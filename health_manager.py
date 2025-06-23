@@ -348,3 +348,89 @@ class SmartHealthManager:
         report += self.get_health_recommendations()
         
         return report
+
+    def get_health_recommendations(self):
+        """Получение персонализированных рекомендаций"""
+        recommendations = []
+        summary = self.get_health_summary(90)
+        
+        # Рекомендации на основе ИМТ
+        bmi_category = summary["bmi_category"]
+        if bmi_category == "Недостаточный вес":
+            recommendations.append("Увеличьте калорийность питания. Проконсультируйтесь с диетологом.")
+        elif bmi_category in ["Избыточный вес", "Ожирение"]:
+            recommendations.append("Рассмотрите возможность снижения веса. Увеличьте физическую активность.")
+        
+        # Рекомендации на основе симптомов
+        if "головная боль" in summary["symptoms"] and summary["symptoms"]["головная боль"] > 5:
+            recommendations.append("Частые головные боли. Рекомендуется консультация невролога.")
+        
+        # Рекомендации на основе давления
+        if summary.get("avg_bp"):
+            systolic, diastolic = summary["avg_bp"]
+            if systolic >= 130 or diastolic >= 85:
+                recommendations.append("Повышенное артериальное давление. Снизьте потребление соли и контролируйте стресс.")
+        
+        # Общие рекомендации
+        if not recommendations:
+            recommendations.append("Ваши основные показатели здоровья в норме. Продолжайте вести здоровый образ жизни.")
+        
+        # Добавляем рекомендации по обследованиям
+        age = self.user_profile.get("age", 30)
+        if age >= 40:
+            recommendations.append("Рекомендуется ежегодное профилактическое обследование.")
+        if age >= 50:
+            recommendations.append("Пройдите колоноскопию в рамках скрининга рака толстой кишки.")
+        
+        return "\n".join(f"- {rec}" for rec in recommendations)
+    
+    def plot_health_trends(self, metric_type, days=90):
+        """Визуализация тенденций показателей здоровья"""
+        trends = self.get_health_trends(metric_type, days)
+        if not trends or not trends.get("dates"):
+            print(f"Недостаточно данных для {metric_type}")
+            return
+        
+        # Подготовка данных
+        dates = pd.to_datetime(trends["dates"])
+        values = trends["values"]
+        smooth = trends["smooth"]
+        trend_line = trends["trend"]
+        
+        # Определение меток и заголовков
+        titles = {
+            "hr": "Пульс (уд/мин)",
+            "bp": "Артериальное давление (мм рт.ст.)",
+            "glucose": "Уровень глюкозы (мг/дл)",
+            "temp": "Температура тела (°C)",
+            "weight": "Вес (кг)",
+            "spo2": "Сатурация кислорода (%)",
+            "cholesterol": "Холестерин (мг/дл)"
+        }
+        
+        # Создание графика
+        plt.figure(figsize=(12, 6))
+        plt.plot(dates, values, 'o-', color='lightblue', alpha=0.5, label='Измерения')
+        
+        if any(smooth):
+            plt.plot(dates, smooth, 'b-', linewidth=2, label=f'Среднее ({len(smooth)} дней)')
+        
+        plt.plot(dates, trend_line, 'r--', linewidth=2, label='Тренд')
+        
+        # Добавление критических зон
+        if metric_type == "hr":
+            plt.axhline(y=100, color='r', linestyle='--', alpha=0.3)
+            plt.axhline(y=50, color='r', linestyle='--', alpha=0.3)
+            plt.fill_between(dates, 50, 100, color='green', alpha=0.1)
+        elif metric_type == "bp":
+            plt.axhline(y=140, color='r', linestyle='--', alpha=0.3)
+            plt.axhline(y=90, color='r', linestyle='--', alpha=0.3)
+        
+        plt.title(f"Тенденции показателя: {titles.get(metric_type, metric_type)}")
+        plt.xlabel("Дата")
+        plt.ylabel(titles.get(metric_type, metric_type))
+        plt.legend()
+        plt.grid(True, linestyle='--', alpha=0.7)
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+        plt.show()

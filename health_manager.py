@@ -272,3 +272,44 @@ class SmartHealthManager:
             })
         
         return anomaly_records
+
+    def get_health_trends(self, metric_type, days=90):
+        """Анализ тенденций показателей здоровья"""
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=days)
+        
+        # Фильтрация данных
+        period_metrics = [m for m in self.health_metrics 
+                         if m["type"] == metric_type and 
+                         start_date <= datetime.fromisoformat(m["timestamp"]) <= end_date]
+        
+        if not period_metrics:
+            return {}
+        
+        # Создание DataFrame
+        df = pd.DataFrame(period_metrics)
+        df['timestamp'] = pd.to_datetime(df['timestamp'])
+        df = df.set_index('timestamp').sort_index()
+        
+        # Ресемплирование по дням
+        daily = df['value'].resample('D').mean().dropna()
+        
+        # Расчет скользящего среднего
+        window_size = 7
+        daily_smooth = daily.rolling(window=window_size).mean()
+        
+        # Расчет тренда
+        x = np.arange(len(daily)).reshape(-1, 1)
+        y = daily.values
+        model = LinearRegression()
+        model.fit(x, y)
+        trend = model.predict(x)
+        
+        return {
+            "dates": daily.index.strftime('%Y-%m-%d').tolist(),
+            "values": daily.values.tolist(),
+            "smooth": daily_smooth.values.tolist(),
+            "trend": trend.tolist(),
+            "trend_slope": model.coef_[0],
+            "trend_intercept": model.intercept_
+        }

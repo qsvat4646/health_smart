@@ -217,3 +217,15 @@ class SmartHealthManager:
             summary["symptoms"][symptom["symptom"]] += 1
         
         return summary
+
+    def get_bmi_category(self):
+        """Классификация ИМТ"""
+        bmi = self.calculate_bmi()
+        if bmi < 18.5:
+            return "Недостаточный вес"
+        elif 18.5 <= bmi < 25:
+            return "Нормальный вес"
+        elif 25 <= bmi < 30:
+            return "Избыточный вес"
+        else:
+            return "Ожирение"

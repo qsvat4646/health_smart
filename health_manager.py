@@ -495,3 +495,57 @@ class SmartHealthManager:
                 self.save_data()
         
         return reminders
+
+
+# Пример использования
+if __name__ == "__main__":
+    health_manager = SmartHealthManager()
+    
+    # Настройка профиля
+    if not health_manager.user_profile:
+        health_manager.setup_profile("Мария", 45, "female", 165, 68, "A+", ["гипертония"])
+    
+    # Запись показателей здоровья
+    health_manager.record_health_metric("bp", [130, 85], notes="После завтрака")
+    health_manager.record_health_metric("hr", 72)
+    health_manager.record_health_metric("weight", 67.5)
+    health_manager.record_health_metric("glucose", 105)
+    
+    # Критическое значение для демонстрации
+    health_manager.record_health_metric("bp", [155, 95])
+    
+    # Лекарства
+    health_manager.add_medication("Лизиноприл", "10 мг", "daily")
+    
+    # Симптомы
+    health_manager.log_symptom("головная боль", 5, "2 часа", "После работы")
+    
+    # Приемы
+    next_week = (datetime.now() + timedelta(days=5)).isoformat()
+    health_manager.schedule_appointment("Кардиолог", "Контроль давления", next_week, "Поликлиника №5")
+    
+    # Получение сводки
+    summary = health_manager.get_health_summary()
+    print(f"Сводка за последние 30 дней:")
+    print(f"- Записей показателей: {summary['metrics_recorded']}")
+    print(f"- Предупреждений: {summary['alerts']}")
+    print(f"- ИМТ: {summary['bmi']:.1f} ({summary['bmi_category']})")
+    
+    # Аномалии
+    anomalies = health_manager.detect_anomalies()
+    print(f"\nОбнаружено аномалий: {len(anomalies)}")
+    
+    # Отчет
+    print("\n" + health_manager.generate_health_report())
+    
+    # Напоминания
+    reminders = health_manager.check_reminders()
+    if reminders:
+        print("\nНапоминания:")
+        for reminder in reminders:
+            print(f"- {reminder}")
+    
+    # Визуализация
+    health_manager.plot_health_trends("weight", 180)
+    health_manager.plot_health_trends("hr")
+    health_manager.plot_correlation_matrix()

@@ -44,4 +44,20 @@ class SmartHealthManager:
         }
         with open(self.data_file, "w") as f:
             json.dump(data, f, indent=2)
+
+    def setup_profile(self, name, age, gender, height, weight, blood_type, conditions=None):
+        """Настройка профиля пользователя"""
+        self.user_profile = {
+            "name": name,
+            "age": age,
+            "gender": gender.lower(),
+            "height": height,  # в см
+            "initial_weight": weight,
+            "current_weight": weight,
+            "blood_type": blood_type,
+            "conditions": conditions or [],
+            "join_date": datetime.now().isoformat()
+        }
+        self.save_data()
+        return self.user_profile
     

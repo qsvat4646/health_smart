@@ -122,3 +122,17 @@ class SmartHealthManager:
                 return alerts[metric_type]["message"]
         
         return None
+
+    def add_medication(self, name, dosage, frequency, start_date=None, end_date=None):
+        """Добавление лекарства"""
+        medication = {
+            "name": name,
+            "dosage": dosage,
+            "frequency": frequency,  # daily, weekly, specific days
+            "start_date": start_date or datetime.now().isoformat(),
+            "end_date": end_date,
+            "last_taken": None
+        }
+        self.medications.append(medication)
+        self.save_data()
+        return medication

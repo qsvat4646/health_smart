@@ -61,3 +61,29 @@ class SmartHealthManager:
         self.save_data()
         return self.user_profile
     
+    def record_health_metric(self, metric_type, value, timestamp=None, notes=""):
+        """Запись показателя здоровья"""
+        timestamp = timestamp or datetime.now()
+        
+        # Проверка критических значений
+        alert = self.check_metric_alert(metric_type, value)
+        
+        metric = {
+            "type": metric_type,  # bp, hr, glucose, temp, weight, spo2, cholesterol
+            "value": value,
+            "timestamp": timestamp.isoformat(),
+            "notes": notes,
+            "alert": alert
+        }
+        
+        # Обновляем текущий вес в профиле
+        if metric_type == "weight":
+            self.user_profile["current_weight"] = value
+        
+        self.health_metrics.append(metric)
+        self.save_data()
+        
+        if alert:
+            print(f"! ВНИМАНИЕ: {alert}")
+            
+        return metric

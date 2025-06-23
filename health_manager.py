@@ -313,3 +313,38 @@ class SmartHealthManager:
             "trend_slope": model.coef_[0],
             "trend_intercept": model.intercept_
         }
+
+    def generate_health_report(self):
+        """Генерация отчета о здоровье"""
+        summary = self.get_health_summary(90)
+        trends = {
+            "weight": self.get_health_trends("weight", 180),
+            "hr": self.get_health_trends("hr", 90),
+            "bp": self.get_health_trends("bp", 90)
+        }
+        
+        anomalies = self.detect_anomalies()
+        
+        report = f"Отчет о здоровье: {self.user_profile['name']}\n"
+        report += "=" * 60 + "\n"
+        report += f"Дата отчета: {datetime.now().date().isoformat()}\n"
+        report += f"Возраст: {self.user_profile['age']} лет\n"
+        report += f"ИМТ: {summary['bmi']:.1f} ({summary['bmi_category']})\n"
+        
+        if summary['avg_hr']:
+            report += f"Средний пульс: {summary['avg_hr']:.0f} уд/мин\n"
+        if summary['avg_bp']:
+            report += f"Среднее давление: {summary['avg_bp'][0]:.0f}/{summary['avg_bp'][1]:.0f} мм рт.ст.\n"
+        
+        report += f"\nЗафиксировано симптомов: {sum(summary['symptoms'].values())}\n"
+        for symptom, count in summary['symptoms'].items():
+            report += f"- {symptom}: {count} раз\n"
+        
+        report += f"\nОбнаружено аномалий: {len(anomalies)}\n"
+        for i, anomaly in enumerate(anomalies[:3], 1):
+            report += f"{i}. {anomaly['type']}: {anomaly['value']} ({anomaly['timestamp'][:10]})\n"
+        
+        report += "\nРекомендации:\n"
+        report += self.get_health_recommendations()
+        
+        return report

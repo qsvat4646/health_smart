@@ -22,3 +22,14 @@ class SmartHealthManager:
         self.symptoms = []
         self.load_data()
     
+    def load_data(self):
+        """Загрузка данных из файла"""
+        if os.path.exists(self.data_file):
+            with open(self.data_file) as f:
+                data = json.load(f)
+                self.user_profile = data.get("user_profile", {})
+                self.health_metrics = data.get("health_metrics", [])
+                self.medications = data.get("medications", [])
+                self.appointments = data.get("appointments", [])
+                self.symptoms = data.get("symptoms", [])
+    

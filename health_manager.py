@@ -87,3 +87,38 @@ class SmartHealthManager:
             print(f"! ВНИМАНИЕ: {alert}")
             
         return metric
+
+    def check_metric_alert(self, metric_type, value):
+        """Проверка показателя на критические значения"""
+        alerts = {
+            "bp": {
+                "condition": lambda v: v[0] > 140 or v[1] > 90 or v[0] < 90 or v[1] < 60,
+                "message": "Критическое артериальное давление! Срочно обратитесь к врачу"
+            },
+            "hr": {
+                "condition": lambda v: v > 100 or v < 50,
+                "message": "Ненормальный пульс! Проконсультируйтесь с врачом"
+            },
+            "glucose": {
+                "condition": lambda v: v > 140 or v < 70,
+                "message": "Критический уровень сахара в крови!"
+            },
+            "temp": {
+                "condition": lambda v: v > 38 or v < 35,
+                "message": "Опасная температура тела!"
+            },
+            "spo2": {
+                "condition": lambda v: v < 92,
+                "message": "Низкий уровень кислорода в крови! Требуется медицинская помощь"
+            },
+            "cholesterol": {
+                "condition": lambda v: v > 240,
+                "message": "Высокий уровень холестерина! Необходима консультация врача"
+            }
+        }
+        
+        if metric_type in alerts:
+            if alerts[metric_type]["condition"](value):
+                return alerts[metric_type]["message"]
+        
+        return None

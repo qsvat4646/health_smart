@@ -434,3 +434,38 @@ class SmartHealthManager:
         plt.xticks(rotation=45)
         plt.tight_layout()
         plt.show()
+
+    def plot_correlation_matrix(self):
+        """Визуализация корреляции показателей здоровья"""
+        if not self.health_metrics:
+            print("Недостаточно данных")
+            return
+        
+        # Создание DataFrame
+        df = pd.DataFrame(self.health_metrics)
+        
+        # Фильтрация числовых показателей
+        numeric_metrics = df[df['type'].isin(['hr', 'glucose', 'temp', 'weight', 'spo2', 'cholesterol'])].copy()
+        numeric_metrics['value'] = pd.to_numeric(numeric_metrics['value'])
+        
+        if numeric_metrics.empty:
+            print("Нет числовых данных для анализа")
+            return
+        
+        # Преобразование в широкий формат
+        pivot_df = numeric_metrics.pivot_table(index='timestamp', columns='type', values='value', aggfunc='mean')
+        pivot_df = pivot_df.dropna()
+        
+        if len(pivot_df) < 5:
+            print("Недостаточно точек данных для корреляции")
+            return
+        
+        # Расчет корреляции
+        corr = pivot_df.corr()
+        
+        # Визуализация
+        plt.figure(figsize=(10, 8))
+        sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f", linewidths=0.5)
+        plt.title("Корреляция показателей здоровья")
+        plt.tight_layout()
+        plt.show()

@@ -172,3 +172,48 @@ class SmartHealthManager:
         self.symptoms.append(symptom_entry)
         self.save_data()
         return symptom_entry
+
+    def calculate_bmi(self):
+        """Расчет индекса массы тела (BMI)"""
+        weight = self.user_profile.get("current_weight", 70)
+        height = self.user_profile.get("height", 170) / 100  # в метрах
+        return weight / (height ** 2)
+    
+    def get_health_summary(self, days=30):
+        """Получение сводки о здоровье"""
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=days)
+        
+        # Фильтрация данных за период
+        period_metrics = [m for m in self.health_metrics 
+                         if start_date <= datetime.fromisoformat(m["timestamp"]) <= end_date]
+        
+        # Анализ показателей
+        summary = {
+            "metrics_recorded": len(period_metrics),
+            "alerts": sum(1 for m in period_metrics if m["alert"]),
+            "avg_hr": None,
+            "avg_bp": None,
+            "bmi": self.calculate_bmi(),
+            "bmi_category": self.get_bmi_category(),
+            "symptoms": defaultdict(int)
+        }
+        
+        # Расчет средних значений
+        hr_values = [m["value"] for m in period_metrics if m["type"] == "hr"]
+        if hr_values:
+            summary["avg_hr"] = sum(hr_values) / len(hr_values)
+        
+        bp_values = [m["value"] for m in period_metrics if m["type"] == "bp"]
+        if bp_values:
+            systolic = [v[0] for v in bp_values]
+            diastolic = [v[1] for v in bp_values]
+            summary["avg_bp"] = (sum(systolic)/len(systolic), sum(diastolic)/len(diastolic))
+        
+        # Анализ симптомов
+        period_symptoms = [s for s in self.symptoms 
+                          if start_date <= datetime.fromisoformat(s["timestamp"]) <= end_date]
+        for symptom in period_symptoms:
+            summary["symptoms"][symptom["symptom"]] += 1
+        
+        return summary

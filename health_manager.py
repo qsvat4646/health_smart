@@ -145,3 +145,17 @@ class SmartHealthManager:
                 self.save_data()
                 return med
         return None
+
+    def schedule_appointment(self, provider, reason, date_time, location, notes=""):
+        """Запись на прием"""
+        appointment = {
+            "provider": provider,
+            "reason": reason,
+            "date_time": date_time,
+            "location": location,
+            "notes": notes,
+            "reminded": False
+        }
+        self.appointments.append(appointment)
+        self.save_data()
+        return appointment

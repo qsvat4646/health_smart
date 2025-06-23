@@ -159,3 +159,16 @@ class SmartHealthManager:
         self.appointments.append(appointment)
         self.save_data()
         return appointment
+
+    def log_symptom(self, symptom, severity, duration, notes=""):
+        """Логирование симптома"""
+        symptom_entry = {
+            "symptom": symptom,
+            "severity": severity,  # 1-10 scale
+            "duration": duration,  # in minutes/hours/days
+            "timestamp": datetime.now().isoformat(),
+            "notes": notes
+        }
+        self.symptoms.append(symptom_entry)
+        self.save_data()
+        return symptom_entry

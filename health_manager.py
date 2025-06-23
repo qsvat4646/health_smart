@@ -229,3 +229,46 @@ class SmartHealthManager:
             return "Избыточный вес"
         else:
             return "Ожирение"
+
+    def detect_anomalies(self):
+        """Обнаружение аномалий в показателях здоровья"""
+        if not self.health_metrics:
+            return []
+        
+        # Подготовка данных
+        metrics_df = pd.DataFrame(self.health_metrics)
+        
+        # Фильтрация по типам показателей
+        valid_types = ["hr", "glucose", "temp", "spo2", "cholesterol"]
+        filtered = metrics_df[metrics_df["type"].isin(valid_types)].copy()
+        
+        if filtered.empty:
+            return []
+        
+        # Преобразование значений
+        filtered["value"] = pd.to_numeric(filtered["value"], errors='coerce')
+        filtered.dropna(subset=["value"], inplace=True)
+        
+        # Нормализация данных
+        scaler = StandardScaler()
+        values = scaler.fit_transform(filtered[["value"]])
+        
+        # Обучение модели обнаружения аномалий
+        model = IsolationForest(contamination=0.05, random_state=42)
+        model.fit(values)
+        
+        # Предсказание аномалий
+        anomalies = model.predict(values)
+        filtered["anomaly"] = anomalies
+        
+        # Форматирование результатов
+        anomaly_records = []
+        for idx, row in filtered[filtered["anomaly"] == -1].iterrows():
+            anomaly_records.append({
+                "type": row["type"],
+                "value": row["value"],
+                "timestamp": row["timestamp"],
+                "notes": row.get("notes", "")
+            })
+        
+        return anomaly_records

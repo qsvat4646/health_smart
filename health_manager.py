@@ -32,4 +32,16 @@ class SmartHealthManager:
                 self.medications = data.get("medications", [])
                 self.appointments = data.get("appointments", [])
                 self.symptoms = data.get("symptoms", [])
+
+    def save_data(self):
+        """Сохранение данных в файл"""
+        data = {
+            "user_profile": self.user_profile,
+            "health_metrics": self.health_metrics,
+            "medications": self.medications,
+            "appointments": self.appointments,
+            "symptoms": self.symptoms
+        }
+        with open(self.data_file, "w") as f:
+            json.dump(data, f, indent=2)
     

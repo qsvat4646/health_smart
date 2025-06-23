@@ -469,3 +469,29 @@ class SmartHealthManager:
         plt.title("Корреляция показателей здоровья")
         plt.tight_layout()
         plt.show()
+
+    def check_reminders(self):
+        """Проверка напоминаний"""
+        now = datetime.now()
+        reminders = []
+        
+        # Проверка приема лекарств
+        for med in self.medications:
+            if med["last_taken"]:
+                last_taken = datetime.fromisoformat(med["last_taken"])
+                if med["frequency"] == "daily" and (now - last_taken) > timedelta(hours=22):
+                    reminders.append(f"Принять {med['name']} ({med['dosage']})")
+            else:
+                start_date = datetime.fromisoformat(med["start_date"])
+                if now > start_date:
+                    reminders.append(f"Принять {med['name']} ({med['dosage']})")
+        
+        # Проверка предстоящих приемов
+        for appointment in self.appointments:
+            appt_time = datetime.fromisoformat(appointment["date_time"])
+            if not appointment["reminded"] and (appt_time - now) < timedelta(hours=48):
+                reminders.append(f"Предстоящий прием у {appointment['provider']} в {appt_time.strftime('%d.%m %H:%M')}")
+                appointment["reminded"] = True
+                self.save_data()
+        
+        return reminders

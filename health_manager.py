@@ -136,3 +136,12 @@ class SmartHealthManager:
         self.medications.append(medication)
         self.save_data()
         return medication
+
+    def log_medication(self, medication_name):
+        """Логирование приема лекарства"""
+        for med in self.medications:
+            if med["name"].lower() == medication_name.lower():
+                med["last_taken"] = datetime.now().isoformat()
+                self.save_data()
+                return med
+        return None
